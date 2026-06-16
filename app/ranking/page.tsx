@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { loadData, calcularRankingCompleto, type AppData } from "@/lib/store";
+import { loadData, calcularRankingCompleto, calcProdutoEspecificoPerc, calcDesperdicioPerc, calcAuditoriaMedia, calcTurnoverPerc, type AppData } from "@/lib/store";
 import { MedalBadge } from "@/components/ProgressBar";
 import { PontosBreakdown } from "@/components/PontosBreakdown";
 import { Trophy, ChevronDown, ChevronUp } from "lucide-react";
@@ -173,10 +173,11 @@ export default function RankingPage() {
                               {[
                                 ["NPS", `${r.resultado.nps.toFixed(0)}`, r.resultado.nps >= 88],
                                 ["Super Loja iFood", r.resultado.superLojaIfood ? "Sim ✓" : "Não ✗", r.resultado.superLojaIfood],
-                                ["Headcount", `${r.resultado.headcountReal}/${r.resultado.headcountIdeal} (${((r.resultado.headcountReal/r.resultado.headcountIdeal)*100).toFixed(0)}%)`, r.resultado.headcountReal >= r.resultado.headcountIdeal * 0.9],
-                                ["Turnover", fmtPct(((r.resultado.admitidos+r.resultado.desligados)/2/(r.resultado.totalAtivos||1))*100), ((r.resultado.admitidos+r.resultado.desligados)/2/(r.resultado.totalAtivos||1)) <= 0.35],
-                                ["Auditoria Média", fmtPct((r.resultado.auditoriaExpertise+r.resultado.auditoriaRegionais+r.resultado.auditoriaInventario)/3), (r.resultado.auditoriaExpertise+r.resultado.auditoriaRegionais+r.resultado.auditoriaInventario)/3 >= 90],
-                                ["Desperdício", fmtPct((r.resultado.desperdicio/r.resultado.faturamentoReal)*100), (r.resultado.desperdicio/r.resultado.faturamentoReal) <= r.resultado.metaDesperdicio/100],
+                                ["Headcount", `${r.resultado.headcountReal}/${r.resultado.headcountIdeal} (${r.resultado.headcountIdeal > 0 ? ((r.resultado.headcountReal/r.resultado.headcountIdeal)*100).toFixed(0) : 0}%)`, r.resultado.headcountReal >= r.resultado.headcountIdeal * 0.9],
+                                ["Turnover", fmtPct(calcTurnoverPerc(r.resultado)), calcTurnoverPerc(r.resultado) <= 35],
+                                ["Auditoria Média", fmtPct(calcAuditoriaMedia(r.resultado)), calcAuditoriaMedia(r.resultado) >= 90],
+                                ["Produto Específico %", fmtPct(calcProdutoEspecificoPerc(r.resultado)), null as unknown as boolean],
+                                ["Desperdício", `${calcDesperdicioPerc(r.resultado).toFixed(3)}% (meta ≤ 0,4%)`, calcDesperdicioPerc(r.resultado) <= 0.4],
                               ].map(([label, val, ok]) => (
                                 <div key={String(label)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                                   <span style={{ fontSize: 13, color: "var(--text-secondary)" }}>{label}</span>

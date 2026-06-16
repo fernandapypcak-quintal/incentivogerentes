@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { loadData, calcularRankingCompleto, calcularPontos, type AppData } from "@/lib/store";
+import { loadData, calcularRankingCompleto, calcAuditoriaMedia, calcDesperdicioPerc, calcTurnoverPerc, type AppData } from "@/lib/store";
 import { PontosBreakdown } from "@/components/PontosBreakdown";
 import { ProgressBar } from "@/components/ProgressBar";
 import { RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Tooltip } from "recharts";
@@ -145,10 +145,10 @@ export default function UnidadesPage() {
                 {[
                   ["NPS", `${focused.resultado.nps.toFixed(0)} (meta: ≥ 88)`, focused.resultado.nps >= 88],
                   ["iFood Super Loja", focused.resultado.superLojaIfood ? "Sim" : "Não", focused.resultado.superLojaIfood],
-                  ["Headcount", `${focused.resultado.headcountReal}/${focused.resultado.headcountIdeal}`, focused.resultado.headcountReal >= focused.resultado.headcountIdeal * 0.9],
-                  ["Turnover", `${(((focused.resultado.admitidos+focused.resultado.desligados)/2/(focused.resultado.totalAtivos||1))*100).toFixed(1)}% (meta: ≤ 35%)`, ((focused.resultado.admitidos+focused.resultado.desligados)/2/(focused.resultado.totalAtivos||1)) <= 0.35],
-                  ["Auditoria", `${((focused.resultado.auditoriaExpertise+focused.resultado.auditoriaRegionais+focused.resultado.auditoriaInventario)/3).toFixed(1)}% (meta: ≥ 90%)`, (focused.resultado.auditoriaExpertise+focused.resultado.auditoriaRegionais+focused.resultado.auditoriaInventario)/3 >= 90],
-                  ["Desperdício", `${((focused.resultado.desperdicio/focused.resultado.faturamentoReal)*100).toFixed(2)}% (meta: ≤ ${focused.resultado.metaDesperdicio}%)`, (focused.resultado.desperdicio/focused.resultado.faturamentoReal) <= focused.resultado.metaDesperdicio/100],
+                  ["Headcount", `${focused.resultado.headcountReal}/${focused.resultado.headcountIdeal} (${focused.resultado.headcountIdeal > 0 ? ((focused.resultado.headcountReal/focused.resultado.headcountIdeal)*100).toFixed(0) : 0}%)`, focused.resultado.headcountReal >= focused.resultado.headcountIdeal * 0.9],
+                  ["Turnover", `${calcTurnoverPerc(focused.resultado).toFixed(1)}% (meta: ≤ 35%)`, calcTurnoverPerc(focused.resultado) <= 35],
+                  ["Auditoria", `${calcAuditoriaMedia(focused.resultado).toFixed(1)}% (meta: ≥ 90%)`, calcAuditoriaMedia(focused.resultado) >= 90],
+                  ["Desperdício", `${calcDesperdicioPerc(focused.resultado).toFixed(3)}% (meta: ≤ 0,4%)`, calcDesperdicioPerc(focused.resultado) <= 0.4],
                 ].map(([l, v, ok]) => (
                   <div key={String(l)} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
                     <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{l}</span>
