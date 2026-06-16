@@ -56,6 +56,9 @@ export type ResultadoMensal = {
 export type Premiacao = {
   mes: string;
   valor: number; // valor base do incentivo (= 100%)
+  pct1: number;  // % do 1º lugar (default 100)
+  pct2: number;  // % do 2º lugar (default 70)
+  pct3: number;  // % do 3º lugar (default 50)
 };
 
 // ── Helpers de cálculo por indicador ────────────────────────────────
@@ -233,9 +236,9 @@ export const LOJAS_INICIAIS: Loja[] = [
 ];
 
 export const PREMIACOES_INICIAIS: Premiacao[] = [
-  { mes: "2026-06", valor: 3500 },
-  { mes: "2026-05", valor: 3200 },
-  { mes: "2026-04", valor: 3000 },
+  { mes: "2026-06", valor: 3500, pct1: 100, pct2: 70, pct3: 50 },
+  { mes: "2026-05", valor: 3200, pct1: 100, pct2: 70, pct3: 50 },
+  { mes: "2026-04", valor: 3000, pct1: 100, pct2: 70, pct3: 50 },
 ];
 
 function rnd(min: number, max: number) { return min + Math.random() * (max - min); }

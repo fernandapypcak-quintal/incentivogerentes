@@ -157,7 +157,7 @@ export default function DashboardPage() {
         <KpiCard
           label="Premiação Top 3"
           value={premiacao ? fmt(premiacao.valor) : "—"}
-          sub="Valor base (100%)"
+          sub={premiacao ? `1º: ${premiacao.pct1}% · 2º: ${premiacao.pct2}% · 3º: ${premiacao.pct3}%` : "Valor base"}
           icon={<Award size={18} />}
           accent="olive"
           delay={250}
@@ -172,7 +172,7 @@ export default function DashboardPage() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
           {top3.map((r, i) => {
             if (!r) return null;
-            const mult = [1, 0.7, 0.5][i];
+            const mult = i === 0 ? (premiacao?.pct1 ?? 100) / 100 : i === 1 ? (premiacao?.pct2 ?? 70) / 100 : (premiacao?.pct3 ?? 50) / 100;
             const premVal = premiacao ? premiacao.valor * mult : null;
             const medalColors = ["#D9B504", "#9ca3af", "#cd7f32"];
             return (

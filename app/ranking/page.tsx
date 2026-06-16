@@ -125,7 +125,7 @@ export default function RankingPage() {
           <tbody>
             {ranking.map((r, i) => {
               if (!r) return null;
-              const mult = i === 0 ? 1 : i === 1 ? 0.7 : i === 2 ? 0.5 : 0;
+              const mult = i === 0 ? (premiacao?.pct1 ?? 100) / 100 : i === 1 ? (premiacao?.pct2 ?? 70) / 100 : i === 2 ? (premiacao?.pct3 ?? 50) / 100 : 0;
               const premVal = premiacao && mult > 0 ? premiacao.valor * mult : null;
               const expanded = expandedId === r.lojaId;
               return (

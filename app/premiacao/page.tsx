@@ -36,9 +36,9 @@ export default function PremiacaoPage() {
       return {
         mes: MESES_LABEL[p.mes] || p.mes,
         "1º Lugar": p.valor,
-        "2º Lugar": p.valor * 0.7,
-        "3º Lugar": p.valor * 0.5,
-        total: p.valor * 2.2,
+        "2º Lugar": p.valor * (p.pct2 ?? 70) / 100,
+        "3º Lugar": p.valor * (p.pct3 ?? 50) / 100,
+        total: p.valor * ((p.pct1 ?? 100) + (p.pct2 ?? 70) + (p.pct3 ?? 50)) / 100,
         top1: rank[0]?.loja.nome || "—",
         top2: rank[1]?.loja.nome || "—",
         top3: rank[2]?.loja.nome || "—",
@@ -46,7 +46,7 @@ export default function PremiacaoPage() {
     }).reverse();
   }, [data]);
 
-  const totalPremiacaoAno = data?.premiacoes.reduce((s, p) => s + p.valor * 2.2, 0) || 0;
+  const totalPremiacaoAno = data?.premiacoes.reduce((s, p) => s + p.valor * ((p.pct1 ?? 100) + (p.pct2 ?? 70) + (p.pct3 ?? 50)) / 100, 0) || 0;
 
   if (!data) return <div style={{ color: "var(--text-secondary)", padding: 40 }}>Carregando...</div>;
 
@@ -72,9 +72,9 @@ export default function PremiacaoPage() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14, marginBottom: 24 }}>
         {[
           { label: "🥇 1º Lugar", val: premiacao ? fmt(premiacao.valor) : "—", sub: "100% do incentivo", color: "#D9B504" },
-          { label: "🥈 2º Lugar", val: premiacao ? fmt(premiacao.valor * 0.7) : "—", sub: "70% do incentivo", color: "#9ca3af" },
-          { label: "🥉 3º Lugar", val: premiacao ? fmt(premiacao.valor * 0.5) : "—", sub: "50% do incentivo", color: "#cd7f32" },
-          { label: "Total do Mês", val: premiacao ? fmt(premiacao.valor * 2.2) : "—", sub: "Premiação total paga", color: "var(--olive-light)" },
+          { label: "🥈 2º Lugar", val: premiacao ? fmt(premiacao.valor * (premiacao.pct2 ?? 70) / 100) : "—", sub: `${premiacao?.pct2 ?? 70}% do incentivo`, color: "#9ca3af" },
+          { label: "🥉 3º Lugar", val: premiacao ? fmt(premiacao.valor * (premiacao.pct3 ?? 50) / 100) : "—", sub: `${premiacao?.pct3 ?? 50}% do incentivo`, color: "#cd7f32" },
+          { label: "Total do Mês", val: premiacao ? fmt(premiacao.valor * ((premiacao.pct1 ?? 100) + (premiacao.pct2 ?? 70) + (premiacao.pct3 ?? 50)) / 100) : "—", sub: "Premiação total paga", color: "var(--olive-light)" },
         ].map(({ label, val, sub, color }) => (
           <div key={label} className="card" style={{ padding: "20px" }}>
             <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 8 }}>{label}</div>
@@ -112,7 +112,7 @@ export default function PremiacaoPage() {
           </div>
           {ranking.slice(0, 3).map((r, i) => {
             if (!r || !premiacao) return null;
-            const mult = [1, 0.7, 0.5][i];
+            const mult = i === 0 ? (premiacao.pct1 ?? 100) / 100 : i === 1 ? (premiacao.pct2 ?? 70) / 100 : (premiacao.pct3 ?? 50) / 100;
             return (
               <div key={r.lojaId} style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 0", borderBottom: i < 2 ? "1px solid var(--border)" : "none" }}>
                 <MedalBadge rank={i + 1} />

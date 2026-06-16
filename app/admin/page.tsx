@@ -181,7 +181,7 @@ export default function AdminPage() {
   const [lojaForm, setLojaForm] = useState<Partial<Loja>>({});
 
   // Formulário de premiação
-  const [premForm, setPremForm] = useState<Premiacao>({ mes: "2026-06", valor: 3000 });
+  const [premForm, setPremForm] = useState<Premiacao>({ mes: "", valor: 0, pct1: 100, pct2: 70, pct3: 50 });
 
   useEffect(() => { setData(loadData()); }, []);
   useEffect(() => { setForm(f => ({ ...f, mes: mesSel })); }, [mesSel]);
@@ -870,30 +870,42 @@ export default function AdminPage() {
                 </div>
               </div>
               {data.premiacoes.find(p => p.mes === premForm.mes) && (
-                <button className="btn-ghost" onClick={() => setPremForm({ mes: "", valor: 0 })} style={{ fontSize: 12 }}>
+                <button className="btn-ghost" onClick={() => setPremForm({ mes: "", valor: 0, pct1: 100, pct2: 70, pct3: 50 })} style={{ fontSize: 12 }}>
                   Cancelar edição
                 </button>
               )}
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 14, alignItems: "flex-end" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr 1fr auto", gap: 12, alignItems: "flex-end" }}>
               <Campo label="Mês (AAAA-MM)" sub="ex: 2026-07">
                 <input value={premForm.mes} placeholder="2026-07"
                   onChange={e => setPremForm(f => ({ ...f, mes: e.target.value }))} />
               </Campo>
-              <Campo label="Valor Base — 100% (R$)">
+              <Campo label="Valor Base (R$)" sub="Referência = 100%">
                 <input type="number" value={premForm.valor || ""} placeholder="ex: 3500"
                   onChange={e => setPremForm(f => ({ ...f, valor: parseFloat(e.target.value) || 0 }))} />
+              </Campo>
+              <Campo label="🥇 1º lugar (%)" sub="Padrão: 100%">
+                <input type="number" value={premForm.pct1} min={0} max={200} step={5}
+                  onChange={e => setPremForm(f => ({ ...f, pct1: parseFloat(e.target.value) || 0 }))} />
+              </Campo>
+              <Campo label="🥈 2º lugar (%)" sub="Padrão: 70%">
+                <input type="number" value={premForm.pct2} min={0} max={200} step={5}
+                  onChange={e => setPremForm(f => ({ ...f, pct2: parseFloat(e.target.value) || 0 }))} />
+              </Campo>
+              <Campo label="🥉 3º lugar (%)" sub="Padrão: 50%">
+                <input type="number" value={premForm.pct3} min={0} max={200} step={5}
+                  onChange={e => setPremForm(f => ({ ...f, pct3: parseFloat(e.target.value) || 0 }))} />
               </Campo>
               <button className="btn-primary" onClick={handleSavePrem} style={{ display: "flex", alignItems: "center", gap: 7 }}>
                 <Save size={15} /> {data.premiacoes.find(p => p.mes === premForm.mes) ? "Salvar Alteração" : "Adicionar"}
               </button>
             </div>
             {premForm.valor > 0 && (
-              <div style={{ marginTop: 14, padding: "12px 16px", background: "var(--bg-surface)", borderRadius: 8, border: "1px solid var(--border)", display: "flex", gap: 24, fontSize: 13, flexWrap: "wrap" }}>
-                <span>🥇 1º: <strong style={{ color: "#D9B504" }}>{fmt(premForm.valor)}</strong></span>
-                <span>🥈 2º: <strong style={{ color: "#9ca3af" }}>{fmt(premForm.valor * 0.7)}</strong></span>
-                <span>🥉 3º: <strong style={{ color: "#cd7f32" }}>{fmt(premForm.valor * 0.5)}</strong></span>
-                <span style={{ marginLeft: "auto" }}>Total pago: <strong style={{ color: "var(--olive-light)" }}>{fmt(premForm.valor * 2.2)}</strong></span>
+              <div style={{ marginTop: 14, padding: "12px 16px", background: "var(--bg-surface)", borderRadius: 8, border: "1px solid var(--border)", display: "flex", gap: 20, fontSize: 13, flexWrap: "wrap", alignItems: "center" }}>
+                <span>🥇 1º: <strong style={{ color: "#D9B504" }}>{fmt(premForm.valor * premForm.pct1 / 100)}</strong> <span style={{ color: "var(--text-muted)", fontSize: 11 }}>({premForm.pct1}%)</span></span>
+                <span>🥈 2º: <strong style={{ color: "#9ca3af" }}>{fmt(premForm.valor * premForm.pct2 / 100)}</strong> <span style={{ color: "var(--text-muted)", fontSize: 11 }}>({premForm.pct2}%)</span></span>
+                <span>🥉 3º: <strong style={{ color: "#cd7f32" }}>{fmt(premForm.valor * premForm.pct3 / 100)}</strong> <span style={{ color: "var(--text-muted)", fontSize: 11 }}>({premForm.pct3}%)</span></span>
+                <span style={{ marginLeft: "auto" }}>Total pago: <strong style={{ color: "var(--olive-light)" }}>{fmt(premForm.valor * (premForm.pct1 + premForm.pct2 + premForm.pct3) / 100)}</strong></span>
               </div>
             )}
           </div>
@@ -904,39 +916,54 @@ export default function AdminPage() {
             </div>
             <table className="data-table">
               <thead>
-                <tr><th>Mês</th><th>🥇 1º (100%)</th><th>🥈 2º (70%)</th><th>🥉 3º (50%)</th><th>Total Pago</th><th style={{ width: 110 }}></th></tr>
+                <tr><th>Mês</th><th>Valor Base</th><th>🥇 1º lugar</th><th>🥈 2º lugar</th><th>🥉 3º lugar</th><th>Total Pago</th><th style={{ width: 110 }}></th></tr>
               </thead>
               <tbody>
                 {data.premiacoes.length === 0 ? (
-                  <tr><td colSpan={6} style={{ textAlign: "center", color: "var(--text-muted)", padding: 24 }}>Nenhuma premiação cadastrada</td></tr>
-                ) : data.premiacoes.map(p => (
-                  <tr key={p.mes} style={{ background: premForm.mes === p.mes && premForm.valor === p.valor ? "rgba(151,166,36,0.05)" : undefined }}>
-                    <td style={{ fontWeight: 600 }}>{p.mes}</td>
-                    <td style={{ color: "#D9B504", fontWeight: 600 }}>{fmt(p.valor)}</td>
-                    <td style={{ color: "#9ca3af" }}>{fmt(p.valor * 0.7)}</td>
-                    <td style={{ color: "#cd7f32" }}>{fmt(p.valor * 0.5)}</td>
-                    <td style={{ color: "var(--olive-light)", fontWeight: 700 }}>{fmt(p.valor * 2.2)}</td>
-                    <td>
-                      <div style={{ display: "flex", gap: 4 }}>
-                        <button
-                          onClick={() => { setPremForm({ mes: p.mes, valor: p.valor }); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-                          style={{ background: "none", border: "none", cursor: "pointer", color: "var(--olive-light)", fontSize: 12, padding: "4px 8px" }}
-                        >
-                          Editar
-                        </button>
-                        <button
-                          onClick={() => {
-                            if (!confirm(`Remover premiação de ${p.mes}?`)) return;
-                            persist({ ...data, premiacoes: data.premiacoes.filter(x => x.mes !== p.mes) });
-                          }}
-                          style={{ background: "none", border: "none", cursor: "pointer", color: "#e53e3e", padding: "4px 8px" }}
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                  <tr><td colSpan={7} style={{ textAlign: "center", color: "var(--text-muted)", padding: 24 }}>Nenhuma premiação cadastrada</td></tr>
+                ) : data.premiacoes.map(p => {
+                  const p1 = p.pct1 ?? 100;
+                  const p2 = p.pct2 ?? 70;
+                  const p3 = p.pct3 ?? 50;
+                  return (
+                    <tr key={p.mes} style={{ background: premForm.mes === p.mes ? "rgba(151,166,36,0.05)" : undefined }}>
+                      <td style={{ fontWeight: 600 }}>{p.mes}</td>
+                      <td style={{ color: "var(--text-secondary)" }}>{fmt(p.valor)}</td>
+                      <td>
+                        <span style={{ color: "#D9B504", fontWeight: 600 }}>{fmt(p.valor * p1 / 100)}</span>
+                        <span style={{ color: "var(--text-muted)", fontSize: 11, marginLeft: 5 }}>{p1}%</span>
+                      </td>
+                      <td>
+                        <span style={{ color: "#9ca3af", fontWeight: 600 }}>{fmt(p.valor * p2 / 100)}</span>
+                        <span style={{ color: "var(--text-muted)", fontSize: 11, marginLeft: 5 }}>{p2}%</span>
+                      </td>
+                      <td>
+                        <span style={{ color: "#cd7f32", fontWeight: 600 }}>{fmt(p.valor * p3 / 100)}</span>
+                        <span style={{ color: "var(--text-muted)", fontSize: 11, marginLeft: 5 }}>{p3}%</span>
+                      </td>
+                      <td style={{ color: "var(--olive-light)", fontWeight: 700 }}>{fmt(p.valor * (p1 + p2 + p3) / 100)}</td>
+                      <td>
+                        <div style={{ display: "flex", gap: 4 }}>
+                          <button
+                            onClick={() => { setPremForm({ mes: p.mes, valor: p.valor, pct1: p1, pct2: p2, pct3: p3 }); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                            style={{ background: "none", border: "none", cursor: "pointer", color: "var(--olive-light)", fontSize: 12, padding: "4px 8px" }}
+                          >
+                            Editar
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (!confirm(`Remover premiação de ${p.mes}?`)) return;
+                              persist({ ...data, premiacoes: data.premiacoes.filter(x => x.mes !== p.mes) });
+                            }}
+                            style={{ background: "none", border: "none", cursor: "pointer", color: "#e53e3e", padding: "4px 8px" }}
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
