@@ -860,24 +860,32 @@ export default function AdminPage() {
       {tab === "premiacoes" && (
         <div>
           <div className="card" style={{ padding: "22px 24px", marginBottom: 24 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: "var(--text-secondary)", marginBottom: 18, textTransform: "uppercase", letterSpacing: "0.06em" }}>
-              Valor do Incentivo por Mês
-            </div>
-            <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 16, lineHeight: 1.6 }}>
-              Defina o valor base (= 100%) por mês. O sistema calcula automaticamente:<br />
-              🥇 1º lugar → 100% · 🥈 2º lugar → 70% · 🥉 3º lugar → 50%
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: data.premiacoes.find(p => p.mes === premForm.mes) ? "var(--amber)" : "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>
+                  {data.premiacoes.find(p => p.mes === premForm.mes) ? "✏️ Editando premiação" : "➕ Nova premiação"}
+                </div>
+                <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 4 }}>
+                  Valor base (= 100%) · Sistema calcula: 🥇 100% · 🥈 70% · 🥉 50%
+                </div>
+              </div>
+              {data.premiacoes.find(p => p.mes === premForm.mes) && (
+                <button className="btn-ghost" onClick={() => setPremForm({ mes: "", valor: 0 })} style={{ fontSize: 12 }}>
+                  Cancelar edição
+                </button>
+              )}
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 14, alignItems: "flex-end" }}>
-              <Campo label="Mês (AAAA-MM)">
+              <Campo label="Mês (AAAA-MM)" sub="ex: 2026-07">
                 <input value={premForm.mes} placeholder="2026-07"
                   onChange={e => setPremForm(f => ({ ...f, mes: e.target.value }))} />
               </Campo>
               <Campo label="Valor Base — 100% (R$)">
-                <input type="number" value={premForm.valor}
+                <input type="number" value={premForm.valor || ""} placeholder="ex: 3500"
                   onChange={e => setPremForm(f => ({ ...f, valor: parseFloat(e.target.value) || 0 }))} />
               </Campo>
               <button className="btn-primary" onClick={handleSavePrem} style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                <Save size={15} /> Salvar
+                <Save size={15} /> {data.premiacoes.find(p => p.mes === premForm.mes) ? "Salvar Alteração" : "Adicionar"}
               </button>
             </div>
             {premForm.valor > 0 && (
@@ -896,16 +904,37 @@ export default function AdminPage() {
             </div>
             <table className="data-table">
               <thead>
-                <tr><th>Mês</th><th>🥇 1º (100%)</th><th>🥈 2º (70%)</th><th>🥉 3º (50%)</th><th>Total Pago</th></tr>
+                <tr><th>Mês</th><th>🥇 1º (100%)</th><th>🥈 2º (70%)</th><th>🥉 3º (50%)</th><th>Total Pago</th><th style={{ width: 110 }}></th></tr>
               </thead>
               <tbody>
-                {data.premiacoes.map(p => (
-                  <tr key={p.mes}>
+                {data.premiacoes.length === 0 ? (
+                  <tr><td colSpan={6} style={{ textAlign: "center", color: "var(--text-muted)", padding: 24 }}>Nenhuma premiação cadastrada</td></tr>
+                ) : data.premiacoes.map(p => (
+                  <tr key={p.mes} style={{ background: premForm.mes === p.mes && premForm.valor === p.valor ? "rgba(151,166,36,0.05)" : undefined }}>
                     <td style={{ fontWeight: 600 }}>{p.mes}</td>
                     <td style={{ color: "#D9B504", fontWeight: 600 }}>{fmt(p.valor)}</td>
                     <td style={{ color: "#9ca3af" }}>{fmt(p.valor * 0.7)}</td>
                     <td style={{ color: "#cd7f32" }}>{fmt(p.valor * 0.5)}</td>
                     <td style={{ color: "var(--olive-light)", fontWeight: 700 }}>{fmt(p.valor * 2.2)}</td>
+                    <td>
+                      <div style={{ display: "flex", gap: 4 }}>
+                        <button
+                          onClick={() => { setPremForm({ mes: p.mes, valor: p.valor }); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                          style={{ background: "none", border: "none", cursor: "pointer", color: "var(--olive-light)", fontSize: 12, padding: "4px 8px" }}
+                        >
+                          Editar
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (!confirm(`Remover premiação de ${p.mes}?`)) return;
+                            persist({ ...data, premiacoes: data.premiacoes.filter(x => x.mes !== p.mes) });
+                          }}
+                          style={{ background: "none", border: "none", cursor: "pointer", color: "#e53e3e", padding: "4px 8px" }}
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
